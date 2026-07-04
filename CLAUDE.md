@@ -57,7 +57,7 @@ VRChat 向け、ギミックが「他人視点で出っぱなし」になるの�
   - 補正できなかったトグル通知（(B)packed / 曖昧スキップ / 値矛盾 / 前提不足 / 安全中止 / パス解決不可 / MA複雑系）を生 `Debug.Log` から NDMF `ErrorReport` へ乗せ替え。`PassiveFilterDiagnostic`(Core) に構造化し、scanner は通知を出さず診断を積んで返す。ctx を持つ Processor が `(layer,driver)` 重複排除して `PassiveFilterNdmfConsoleReporter` で一括 surface。`PassiveFilterNdmfConsoleError`（SimpleError 派生・空 Localizer で日本語固定文字列, avatar-audio-safety-guard 準拠）を ErrorReport。`Editor/NDMF/` 新設。
   - **全診断を1カードに統合**（種別見出し【…】＋内訳3件抜粋＋末尾「補正X/スキップY」、severity は全種別の最大、Error 不使用＝アップロード非ブロック、クリーンなベイクは沈黙）。当初は summary 1行+カテゴリ別エントリだったが、せばんぬ要望で1カードへ。
   - **実機検証**（ririka_PFTest, Av3Emu play bake）: NDMF Console に packed cloth2→Outer（黄）＋曖昧 Camera_eye_hide（青）が surface、対象クリックでジャンプ可、補正の数字は回帰なし（安全既定 補正0/base除外34/MA補正1、全部モード 補正34）。
-  - **技術知見（重要・昇格候補）**: `read_console`（Unity MCP）は `Debug.LogWarning`（＝NDMF `[NDMF] Error Reported` 経路）を取得できない（`Debug.Log` は取得可）。NDMF ErrorReport の MCP 検証は ①診断を `Debug.Log` でダンプ ②NDMF Console ウィンドウは目視、の二段で行う。NDMF Console 通知パターン（SimpleError+空Localizer+ReportError+ObjectRegistry）は knowledge-base `notes/technical/`（unity-ndmf.md）昇格候補（2026-07-04 RR-T31 で昇格先はローカルへフリップ）。
+  - **技術知見（重要・昇格候補）**: `read_console`（Unity MCP）は `Debug.LogWarning`（＝NDMF `[NDMF] Error Reported` 経路）を取得できない（`Debug.Log` は取得可）。NDMF ErrorReport の MCP 検証は ①診断を `Debug.Log` でダンプ ②NDMF Console ウィンドウは目視、の二段で行う。NDMF Console 通知パターン（SimpleError+空Localizer+ReportError+ObjectRegistry）は knowledge-base `notes/technical/unity-ndmf.md` へ昇格済み（2026-07-05 KN-T50）。
   - plan/research: `plans/006_td-p-t5-ndmf-console/`。
 
 - **BlendTree 対応の確定設計（2026-06-19、せばんぬ合意）**:
