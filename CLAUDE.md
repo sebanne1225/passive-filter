@@ -16,7 +16,7 @@ VRChat 向け、ギミックが「他人視点で出っぱなし」になるの�
   - TD-P-T9: (A) clean N子変種補正を合成アバター（3子 Simple1D off/on-A/on-B）+ NDMF ベイクで **runtime 実証（PASS）**。TD-P-T4 の (A) 未実証を解消。
   - verbose log toggle: `PassiveFilterSettings.verboseLogging`（既定 OFF）で詳細 Info ログをゲート（`PassiveFilterLog.Verbose` を各ビルドパス先頭でセット）。NDMF ErrorReport（補正不可通知）は常時表示で不変。
   - 検証 MA version = **1.17.1**。死にコード所見: `PassiveFilterLog.Warn/Error` 未使用（プロジェクト規約により保持）。
-  - 詳細はセッション記録 DB「Passive Filter 1.0.0 初回リリース完了」を参照（変動値は CLAUDE.md に持たない）。
+  - 詳細は knowledge-base `sessions/`（2026-06-22 passive-filter 1.0.0 リリース）を参照（変動値は CLAUDE.md に持たない）。
 - 2026-06-19: テンプレから scaffold → annotated-plan-flow（research/plan は `plans/001_passive-filter-mvp/`、git 外）→ **MVP 実装完了（T1〜T8）**。
   - 実装: Runtime `PassiveFilterSettings`（INDMFEditorOnly）+ Editor `PassiveFilterPlugin`（Transforming.AfterPlugin("nadena.dev.modular-avatar")）+ Core（`ToggleScanner` / `HiddenBindingClassifier` / `MenuParameterCollector` / `PassiveFilterProcessor` / `PassiveFilterLog`）+ Inspector。
   - アクセス層は **生 AnimatorController 直読/直書き**（afk-manager 流。research の virtual 案から実装中に変更。plan D2 参照）。
@@ -108,13 +108,6 @@ ParticleSystem 本体 / Light / AudioSource（音の出っぱなし・視覚と�
 int・radial トグル / blendshape・material トグル / show（逆出現）/
 AFK・タイマー / 毎回強制 hide（Saved 無効化）。
 
-### 実装 research で詰める論点
-
-- NDMF パス順（MA / VRCFury 後を保証する run-after / BuildPhase 指定）
-- hidden 判定の精度と安全弁（曖昧トグルのスキップ条件）
-- WriteDefaults の扱い
-- 設定コンポーネントの IEditorOnly 化（アップロードで strip）
-
 ## Rules
 
 - 非破壊を最優先にし、既存データや既存設定を直接書き換える前に確認手段を用意する
@@ -137,8 +130,7 @@ AFK・タイマー / 毎回強制 hide（Saved 無効化）。
 - `README.md` / `TOOL_INFO.md` / `CHANGELOG.md` — 公開面
 - `BOOTH_PACKAGE/` — BOOTH 同梱テキスト
 - `Documentation~/` — notes（technical / guide-source / archive）/ images
-- ※ Runtime / Editor の `.cs` 実装はまだ無し（scaffold 直後）
 
 ## 次フェーズ候補
 
-Notion 次フェーズ候補 DB（リポ=passive-filter）を参照。
+knowledge-base `next-phase/tool-dev.md`「Passive Filter」節（後回しの正本）を参照。旧 Notion 次フェーズ候補 DB は凍結。
