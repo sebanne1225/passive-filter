@@ -29,9 +29,21 @@ namespace Sebanne.PassiveFilter.Editor.Core
         /// <summary>hidden へ倒す driver の既定値。Bool は 0/1、Float は off 子の threshold。</summary>
         public float HiddenValue;
 
+        /// <summary>
+        /// shown へ倒す driver の既定値（<see cref="CanShow"/>=true の時のみ有効）。
+        /// Bool は HiddenValue の否定、Float(BlendTree 2子) は on 子の threshold。
+        /// </summary>
+        public float ShownValue;
+
+        /// <summary>show 方向へ倒せるか。N 子（多バリアント）はどのバリアントを表示するか決められないため false。</summary>
+        public bool CanShow;
+
         /// <summary>古典トグルのレイヤー初期 state 変更用。BlendTree では null（初期 state 変更は不要）。</summary>
         public AnimatorStateMachine StateMachine;
         public AnimatorState OffState;
+
+        /// <summary>古典トグルの shown 側 state（<see cref="CanShow"/>=true の時のみ有効）。BlendTree では null。</summary>
+        public AnimatorState OnState;
 
         public List<HideTarget> Targets = new List<HideTarget>();
     }
@@ -109,6 +121,7 @@ namespace Sebanne.PassiveFilter.Editor.Core
             }
 
             var commonHidden = hiddenIsA ? stateA : stateB;
+            var commonShown = hiddenIsA ? stateB : stateA;
 
             if (!TryGetDriverValueForState(sm, commonHidden, driver, stateA, stateB, out bool hiddenValue))
             {
@@ -128,8 +141,11 @@ namespace Sebanne.PassiveFilter.Editor.Core
                 DriverParam = driver,
                 IsFloat = false,
                 HiddenValue = hiddenValue ? 1f : 0f,
+                ShownValue = hiddenValue ? 0f : 1f,
+                CanShow = true,
                 StateMachine = sm,
                 OffState = commonHidden,
+                OnState = commonShown,
                 Targets = targets,
             };
         }

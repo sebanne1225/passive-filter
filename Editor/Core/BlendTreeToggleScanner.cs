@@ -157,6 +157,7 @@ namespace Sebanne.PassiveFilter.Editor.Core
                     DriverParam = driver,
                     IsFloat = true,
                     HiddenValue = offThreshold,
+                    CanShow = false, // N 子（多バリアント）はどの状態を表示するか決められない（show 不能マーカー）。
                     StateMachine = null,
                     OffState = null,
                     Targets = targets,
@@ -222,6 +223,8 @@ namespace Sebanne.PassiveFilter.Editor.Core
                 DriverParam = driver,
                 IsFloat = true,
                 HiddenValue = offThreshold, // off 子の threshold へ倒す
+                ShownValue = onThreshold,   // on 子の threshold（show 方向で使用）
+                CanShow = true,
                 StateMachine = null,        // BlendTree はレイヤー初期 state を変更しない
                 OffState = null,
                 Targets = targets,

@@ -104,7 +104,8 @@ namespace Sebanne.PassiveFilter.Editor.Core
                 var allParams = CollectParamNames(fx);     // BlendTree blendParameter の妥当性確認用
 
                 var menuParams = MenuParameterCollector.Collect(descriptor.expressionsMenu);
-                var exclusionRoots = NormalizeExclusions(settings.Exclusions);
+                var exclusionRoots = NormalizeRoots(settings.Exclusions);
+                var showRoots = NormalizeRoots(settings.InitialShow);
                 bool menuOnly = settings.Scope == PassiveFilterSettings.TargetScope.MenuTogglesOnly;
 
                 var classicResults = ToggleScanner.Scan(fx, boolParams, diagnostics);
@@ -120,7 +121,7 @@ namespace Sebanne.PassiveFilter.Editor.Core
                 // param は安全側に倒してスキップ（先勝ちで誤った既定を書かない）。
                 var merged = MergeByDriver(all, diagnostics, out int conflictSkip);
 
-                int applied = 0, menuSkip = 0, baseSkip = 0, resolveSkip = 0;
+                int applied = 0, showApplied = 0, menuSkip = 0, baseSkip = 0, resolveSkip = 0, showSkip = 0;
 
                 foreach (var result in merged)
                 {
@@ -129,6 +130,7 @@ namespace Sebanne.PassiveFilter.Editor.Core
 
                     var resolved = new List<KeyValuePair<HideTarget, Transform>>();
                     bool blocked = false;
+                    bool excludedShowConflict = false;
                     foreach (var target in result.Targets)
                     {
                         var tr = ResolvePath(ctx.AvatarRootTransform, target.Path);
@@ -145,15 +147,99 @@ namespace Sebanne.PassiveFilter.Editor.Core
                             blocked = true;
                             break;
                         }
-                        if (IsExcluded(tr, exclusionRoots))
+                        if (IsUnderRoot(tr, exclusionRoots))
                         {
                             // 除外対象を含むトグルは丸ごと触らない（同 param で除外対象も隠れてしまうため）。
+                            // 初期表示リストにも該当する場合は除外を優先した旨を通知する。
+                            if (IsUnderRoot(tr, showRoots)) excludedShowConflict = true;
                             blocked = true;
                             break;
                         }
                         resolved.Add(new KeyValuePair<HideTarget, Transform>(target, tr));
                     }
-                    if (blocked) { resolveSkip++; continue; }
+                    if (blocked)
+                    {
+                        if (excludedShowConflict)
+                            diagnostics.Add(new PassiveFilterDiagnostic
+                            {
+                                Category = DiagnosticCategory.AmbiguousSkip,
+                                LayerName = result.LayerName,
+                                Driver = result.DriverParam,
+                                Reason = "初期表示リストと除外リストの両方に該当するため除外を優先し補正しません",
+                            });
+                        resolveSkip++;
+                        continue;
+                    }
+
+                    // show 判定: 全 HideTarget が初期表示リスト配下にある場合のみ show 扱い。
+                    int shownCount = 0;
+                    foreach (var pair in resolved)
+                        if (IsUnderRoot(pair.Value, showRoots)) shownCount++;
+                    bool allShow = shownCount > 0 && shownCount == resolved.Count;
+
+                    if (shownCount > 0 && !allShow)
+                    {
+                        diagnostics.Add(new PassiveFilterDiagnostic
+                        {
+                            Category = DiagnosticCategory.ShowPartialSkip,
+                            LayerName = result.LayerName,
+                            Driver = result.DriverParam,
+                            Reason = "一部の対象だけ初期表示リストに該当するため方向を判定できずスキップしました",
+                        });
+                        showSkip++;
+                        continue;
+                    }
+
+                    if (allShow)
+                    {
+                        if (!result.CanShow)
+                        {
+                            diagnostics.Add(new PassiveFilterDiagnostic
+                            {
+                                Category = DiagnosticCategory.ShowMultiVariantSkip,
+                                LayerName = result.LayerName,
+                                Driver = result.DriverParam,
+                                Reason = "複数バリアントのトグルはどの状態を表示するか決められないため初期表示化をスキップしました",
+                            });
+                            showSkip++;
+                            continue;
+                        }
+
+                        bool inactiveBlocked = false;
+                        foreach (var pair in resolved)
+                        {
+                            if (HasInactiveAncestor(pair.Value, ctx.AvatarRootTransform)) { inactiveBlocked = true; break; }
+                            // GameObjectActive 以外（Renderer 等）はコンポーネントを enable しても
+                            // 対象 GameObject 自身が非アクティブなら表示されないため、自身の activeSelf も確認する。
+                            if (pair.Key.Kind != HideKind.GameObjectActive
+                                && !pair.Value.gameObject.activeSelf) { inactiveBlocked = true; break; }
+                        }
+
+                        if (inactiveBlocked)
+                        {
+                            diagnostics.Add(new PassiveFilterDiagnostic
+                            {
+                                Category = DiagnosticCategory.ShowAncestorInactiveSkip,
+                                LayerName = result.LayerName,
+                                Driver = result.DriverParam,
+                                Reason = "対象または親階層が非アクティブで表示されないためスキップしました",
+                            });
+                            showSkip++;
+                            continue;
+                        }
+
+                        SetAnimatorDefault(fx, result.DriverParam, result.ShownValue);
+                        SetExpressionDefault(descriptor.expressionParameters, result.DriverParam, result.ShownValue);
+                        if (result.StateMachine != null && result.OnState != null)
+                            result.StateMachine.defaultState = result.OnState; // 古典のみ
+                        foreach (var pair in resolved) ApplySceneEnable(pair.Value, pair.Key.Kind);
+
+                        showApplied++;
+                        PassiveFilterLog.Info(
+                            $"[{(result.IsFloat ? "BlendTree" : "古典")}] レイヤー '{result.LayerName}' " +
+                            $"(param '{result.DriverParam}'={result.ShownValue}) を初期表示へ補正（対象 {resolved.Count} 件）。");
+                        continue;
+                    }
 
                     SetAnimatorDefault(fx, result.DriverParam, result.HiddenValue);
                     SetExpressionDefault(descriptor.expressionParameters, result.DriverParam, result.HiddenValue);
@@ -168,8 +254,8 @@ namespace Sebanne.PassiveFilter.Editor.Core
                 }
 
                 PassiveFilterLog.Info(
-                    $"完了: 補正 {applied} / メニュー外 {menuSkip} / base 除外 {baseSkip} / " +
-                    $"解決不可・除外 {resolveSkip} / 値矛盾 {conflictSkip}。");
+                    $"完了: 補正 {applied} / show補正 {showApplied} / メニュー外 {menuSkip} / base 除外 {baseSkip} / " +
+                    $"解決不可・除外 {resolveSkip} / 値矛盾 {conflictSkip} / showスキップ {showSkip}。");
 
                 PassiveFilterNdmfConsoleReporter.Report(
                     ctx.AvatarRootTransform,
@@ -177,10 +263,12 @@ namespace Sebanne.PassiveFilter.Editor.Core
                     new PassiveFilterBuildSummary
                     {
                         Applied = applied,
+                        ShowApplied = showApplied,
                         MenuSkip = menuSkip,
                         BaseSkip = baseSkip,
                         ResolveSkip = resolveSkip,
                         ConflictSkip = conflictSkip,
+                        ShowSkip = showSkip,
                     });
             }
             finally
@@ -262,6 +350,8 @@ namespace Sebanne.PassiveFilter.Editor.Core
                 // hidden 値が一致 → scene disable 対象を union（取りこぼし防止）。
                 foreach (var t in r.Targets)
                     if (!existing.Targets.Contains(t)) existing.Targets.Add(t);
+                // show 可否は安全側（AND）で合成: 一部でも show 不能な結果が混ざれば全体を show 不能にする。
+                existing.CanShow = existing.CanShow && r.CanShow;
             }
 
             conflictSkip = conflicted.Count;
@@ -271,11 +361,12 @@ namespace Sebanne.PassiveFilter.Editor.Core
             return list;
         }
 
-        private static List<Transform> NormalizeExclusions(IReadOnlyList<UnityEngine.Object> exclusions)
+        // 除外リスト / 初期表示リストどちらも「指定オブジェクト以下」を表す root 集合に変換する（共通）。
+        private static List<Transform> NormalizeRoots(IReadOnlyList<UnityEngine.Object> objects)
         {
             var roots = new List<Transform>();
-            if (exclusions == null) return roots;
-            foreach (var obj in exclusions)
+            if (objects == null) return roots;
+            foreach (var obj in objects)
             {
                 switch (obj)
                 {
@@ -298,9 +389,10 @@ namespace Sebanne.PassiveFilter.Editor.Core
             return avatarRoot.Find(path);
         }
 
-        private static bool IsExcluded(Transform target, List<Transform> exclusionRoots)
+        // target が roots のいずれか（またはその子孫）に含まれるか。除外判定・show 判定の両方で使う。
+        private static bool IsUnderRoot(Transform target, List<Transform> roots)
         {
-            foreach (var root in exclusionRoots)
+            foreach (var root in roots)
             {
                 if (root == null) continue;
                 var t = target;
@@ -309,6 +401,19 @@ namespace Sebanne.PassiveFilter.Editor.Core
                     if (t == root) return true;
                     t = t.parent;
                 }
+            }
+            return false;
+        }
+
+        // target の祖先チェーン（avatarRoot を除く）に非アクティブなものがあるか。
+        // show 反映は対象自身を SetActive(true) するが、祖先が非アクティブだと結局見えない。
+        private static bool HasInactiveAncestor(Transform target, Transform avatarRoot)
+        {
+            var t = target.parent;
+            while (t != null && t != avatarRoot)
+            {
+                if (!t.gameObject.activeSelf) return true;
+                t = t.parent;
             }
             return false;
         }
@@ -390,6 +495,36 @@ namespace Sebanne.PassiveFilter.Editor.Core
                 case HideKind.AudioEnabled:
                     var audio = target.GetComponent<AudioSource>();
                     if (audio != null) audio.enabled = false;
+                    break;
+            }
+        }
+
+        private static void ApplySceneEnable(Transform target, HideKind kind)
+        {
+            switch (kind)
+            {
+                case HideKind.GameObjectActive:
+                    target.gameObject.SetActive(true);
+                    break;
+                case HideKind.RendererEnabled:
+                    var renderer = target.GetComponent<Renderer>();
+                    if (renderer != null) renderer.enabled = true;
+                    break;
+                case HideKind.ParticleEmission:
+                    var ps = target.GetComponent<ParticleSystem>();
+                    if (ps != null)
+                    {
+                        var emission = ps.emission;
+                        emission.enabled = true;
+                    }
+                    break;
+                case HideKind.LightEnabled:
+                    var light = target.GetComponent<Light>();
+                    if (light != null) light.enabled = true;
+                    break;
+                case HideKind.AudioEnabled:
+                    var audio = target.GetComponent<AudioSource>();
+                    if (audio != null) audio.enabled = true;
                     break;
             }
         }

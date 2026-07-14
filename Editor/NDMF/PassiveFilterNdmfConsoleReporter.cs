@@ -10,12 +10,14 @@ namespace Sebanne.PassiveFilter.Editor.NDMF
     internal sealed class PassiveFilterBuildSummary
     {
         public int Applied;
+        public int ShowApplied;
         public int MenuSkip;
         public int BaseSkip;
         public int ResolveSkip;
         public int ConflictSkip;
+        public int ShowSkip;
 
-        public int TotalSkip => MenuSkip + BaseSkip + ResolveSkip + ConflictSkip;
+        public int TotalSkip => MenuSkip + BaseSkip + ResolveSkip + ConflictSkip + ShowSkip;
     }
 
     /// <summary>
@@ -72,7 +74,7 @@ namespace Sebanne.PassiveFilter.Editor.NDMF
                 sb.AppendLine(BuildCategoryDetails(byCategory[category]));
             }
             if (summary != null)
-                sb.Append($"── 補正 {summary.Applied} / スキップ {summary.TotalSkip}");
+                sb.Append($"── 補正(非表示) {summary.Applied} / 補正(表示) {summary.ShowApplied} / スキップ {summary.TotalSkip}");
 
             var error = new PassiveFilterNdmfConsoleError(
                 severity, $"Passive Filter: 注意トグル {uniqueTotal} 件", sb.ToString().TrimEnd());
@@ -105,14 +107,17 @@ namespace Sebanne.PassiveFilter.Editor.NDMF
         {
             switch (category)
             {
-                case DiagnosticCategory.PackedUnsupported: return "packed・自動補正できず（除外 or 手動対応）";
-                case DiagnosticCategory.AmbiguousSkip:     return "曖昧・スキップ";
-                case DiagnosticCategory.ConflictSkip:      return "値矛盾・スキップ";
-                case DiagnosticCategory.PrereqMissing:     return "前提不足・処理中止";
-                case DiagnosticCategory.SafetyAbort:       return "安全のため補正中止";
-                case DiagnosticCategory.PathUnresolved:    return "パス解決不可・スキップ";
-                case DiagnosticCategory.MaReactiveSkip:    return "MA 複雑系・スキップ";
-                default:                                   return "スキップ";
+                case DiagnosticCategory.PackedUnsupported:        return "packed・自動補正できず（除外 or 手動対応）";
+                case DiagnosticCategory.AmbiguousSkip:             return "曖昧・スキップ";
+                case DiagnosticCategory.ConflictSkip:              return "値矛盾・スキップ";
+                case DiagnosticCategory.PrereqMissing:             return "前提不足・処理中止";
+                case DiagnosticCategory.SafetyAbort:               return "安全のため補正中止";
+                case DiagnosticCategory.PathUnresolved:            return "パス解決不可・スキップ";
+                case DiagnosticCategory.MaReactiveSkip:            return "MA 複雑系・スキップ";
+                case DiagnosticCategory.ShowPartialSkip:           return "初期表示・対象の一部のみ該当のためスキップ";
+                case DiagnosticCategory.ShowAncestorInactiveSkip:  return "初期表示・対象または親が非アクティブのためスキップ";
+                case DiagnosticCategory.ShowMultiVariantSkip:      return "初期表示・複数バリアントのためスキップ";
+                default:                                           return "スキップ";
             }
         }
 

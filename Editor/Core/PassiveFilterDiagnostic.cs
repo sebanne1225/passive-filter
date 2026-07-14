@@ -19,6 +19,12 @@ namespace Sebanne.PassiveFilter.Editor.Core
         PathUnresolved,
         /// <summary>MA リアクティブの複雑系をスキップ。</summary>
         MaReactiveSkip,
+        /// <summary>初期表示リスト: 対象の一部だけ該当し show/hide の方向を決められずスキップ。</summary>
+        ShowPartialSkip,
+        /// <summary>初期表示リスト: 対象または祖先が非アクティブで表示されないためスキップ。</summary>
+        ShowAncestorInactiveSkip,
+        /// <summary>初期表示リスト: N 子（多バリアント）はどの状態を表示するか決められずスキップ。</summary>
+        ShowMultiVariantSkip,
     }
 
     /// <summary>

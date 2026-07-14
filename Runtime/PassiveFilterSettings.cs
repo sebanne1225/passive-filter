@@ -46,6 +46,9 @@ namespace Sebanne.PassiveFilter
         // 指定オブジェクト以下のサブツリーは対象外（GameObject / Component を許容）。
         [SerializeField] private List<UnityEngine.Object> exclusions = new List<UnityEngine.Object>();
 
+        // 指定オブジェクトに紐づくトグルは初期状態を hidden でなく shown 側へ倒す（GameObject / Component を許容）。
+        [SerializeField] private List<UnityEngine.Object> initialShow = new List<UnityEngine.Object>();
+
         // 詳細ログ（検出・補正の内訳）を Unity コンソールへ出すか。既定 OFF。
         // 補正できなかった通知（NDMF ErrorReport）はこのフラグに関わらず常に表示する。
         [SerializeField] private bool verboseLogging = false;
@@ -54,6 +57,7 @@ namespace Sebanne.PassiveFilter
         public TargetScope Scope => scope;
         public BaseToggleHandling BaseHandling => baseToggleHandling;
         public IReadOnlyList<UnityEngine.Object> Exclusions => exclusions;
+        public IReadOnlyList<UnityEngine.Object> InitialShow => initialShow;
 
         /// <summary>詳細ログを Unity コンソールへ出すか（既定 OFF）。NDMF の補正不可通知は常時表示。</summary>
         public bool VerboseLogging => verboseLogging;

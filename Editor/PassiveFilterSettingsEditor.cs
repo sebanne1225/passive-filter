@@ -10,6 +10,7 @@ namespace Sebanne.PassiveFilter.Editor
         private SerializedProperty _scope;
         private SerializedProperty _baseHandling;
         private SerializedProperty _exclusions;
+        private SerializedProperty _initialShow;
         private SerializedProperty _verbose;
 
         private void OnEnable()
@@ -18,6 +19,7 @@ namespace Sebanne.PassiveFilter.Editor
             _scope = serializedObject.FindProperty("scope");
             _baseHandling = serializedObject.FindProperty("baseToggleHandling");
             _exclusions = serializedObject.FindProperty("exclusions");
+            _initialShow = serializedObject.FindProperty("initialShow");
             _verbose = serializedObject.FindProperty("verboseLogging");
         }
 
@@ -26,7 +28,7 @@ namespace Sebanne.PassiveFilter.Editor
             serializedObject.Update();
 
             EditorGUILayout.HelpBox(
-                "ビルド時に、アバターのトグルギミックの初期状態を「非表示」へ自動補正します。\n" +
+                "「初期 ON で出っぱなしのギミック」を、ビルド時に初期状態「非表示（OFF）」へ自動補正するツールです。\n" +
                 "他人視点で勝手に出る出っぱなしを防ぎます。Saved（保存表示）は尊重します。",
                 MessageType.Info);
 
@@ -56,6 +58,18 @@ namespace Sebanne.PassiveFilter.Editor
                 _exclusions,
                 new GUIContent("除外リスト（指定オブジェクト以下は対象外）"),
                 true);
+
+            EditorGUILayout.PropertyField(
+                _initialShow,
+                new GUIContent("初期表示リスト（指定オブジェクトは初期 ON にする）"),
+                true);
+
+            if (_initialShow.arraySize > 0)
+            {
+                EditorGUILayout.HelpBox(
+                    "初期表示に指定したものは他人視点で最初から見えます。意図した対象か確認してください。",
+                    MessageType.Warning);
+            }
 
             EditorGUILayout.PropertyField(
                 _verbose,
