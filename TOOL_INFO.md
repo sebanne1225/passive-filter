@@ -9,7 +9,7 @@
 - 表示名: `Passive Filter`
 - Runtime asmdef: `Sebanne.PassiveFilter`
 - Editor asmdef: `Sebanne.PassiveFilter.Editor`
-- 現在 version: `1.0.0`
+- 現在 version: `1.1.0`
 
 ## 公開メタ情報
 
@@ -25,7 +25,7 @@
 
 - トグルギミックの初期状態を「非表示」へ自動補正し、他人視点の出っぱなしを防ぐ
 - 対象: GameObject active / Renderer 全般 / ParticleSystem / Light / AudioSource
-- 非破壊（NDMF ビルド時に適用）。除外リスト・対象範囲スイッチあり
+- 非破壊（NDMF ビルド時に適用）。除外リスト・初期表示リスト（show 方向 opt-in・v1.1.0）・対象範囲スイッチあり
 
 ## 導入導線の前提
 
