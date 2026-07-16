@@ -12,7 +12,7 @@ VRChat 向け、ギミックが「他人視点で出っぱなし」になるの�
 
 ## Current State
 
-- **2026-07-15: 1.1.0 向け「初期表示リスト」（show 方向 opt-in）実装完了・未リリース**（TD-P-T6 / plans/035）。除外リストと対になる `initialShow`（指定オブジェクトに紐づくトグルだけ初期 ON へ）+ Inspector 冒頭文言の方向明示化。検出器に `ShownValue`/`CanShow`/`OnState` 追加・`ApplySceneEnable`・show スキップ 3 診断（部分一致 / 祖先or自身 inactive / N子）・MA 方式(b) 逆方向（isDefault=true・宣言済み param / 複数 MenuItem 共有は skip）。実機検証は完了 — コア 3 件（hide 回帰 / 古典 show / 祖先 inactive）+ エッジ 3 経路 + NDMF Console 目視（TD-P-T12 全 PASS 2026-07-15・合成リグ方式）。リリース準備 = TD-P-T11。
+- **2026-07-16: 1.1.0 リリース公開済み**（TD-P-T6 実装 → TD-P-T12 検証 → TD-P-T11 公開の完走）。「初期表示リスト」（show 方向 opt-in・除外リストと対の `initialShow`）+ Inspector 冒頭文言の方向明示化。検出器に `ShownValue`/`CanShow`/`OnState` 追加・`ApplySceneEnable`・show スキップ 3 診断（部分一致 / 祖先or自身 inactive / N子）・MA 方式(b) 逆方向（isDefault=true・宣言済み param / 複数 MenuItem 共有は skip）。実機検証 = コア 3 件 + エッジ 3 経路 + NDMF Console 目視 全 PASS（TD-P-T12）。公開面 = tag 1.1.0 + GitHub Release + VPM listing 反映確認済み。残 = VCC 実機確認 + BOOTH ページ更新（メインサムネ = `Documentation~/marketing/thumbnails/`・説明文追記）→ TD-P-T14 追跡。
 - **2026-06-22: 1.0.0 初回リリース完了**（tag 1.0.0 / GitHub Release / VPM listing / VCC / BOOTH 全公開・repo public 化）。BOOTH: https://sebanne.booth.pm/items/8530834
   - 実装完了スコープ: 古典2ステート + Simple1D BlendTree（2子 / 多バリアント N子）+ MA リアクティブ（`ModularAvatarObjectToggle`/`MenuItem` 直読・方式b）トグルの検出・分類・非破壊 hide。対象範囲2軸UI（軸1 scope Menu/All × 軸2 base 除外 `BaseToggleHandling{AddedOnly,IncludeBase}`）。NDMF `ErrorReport` コンソール通知（補正不可トグルを1カードに surface）。
   - 検証 MA version = **1.17.1**。verbose ログ = `PassiveFilterSettings.verboseLogging`（既定 OFF）。死にコード所見: `PassiveFilterLog.Warn/Error` 未使用（規約により保持）。
