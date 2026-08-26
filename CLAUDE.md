@@ -66,15 +66,6 @@ AFK・タイマー / 毎回強制 hide（Saved 無効化）。
 - 非破壊を最優先にし、既存データや既存設定を直接書き換える前に確認手段を用意する
 - Editor ファイルの namespace は `Sebanne.PassiveFilter.Editor`、Runtime ファイルの namespace は `Sebanne.PassiveFilter` に統一する
 
-## ファイル構成
-
-- `Runtime/` — 設定コンポーネント（MonoBehaviour, IEditorOnly）。asmdef `Sebanne.PassiveFilter`
-- `Editor/` — NDMF プラグイン（BuildPass）+ Inspector。asmdef `Sebanne.PassiveFilter.Editor`
-- `package.json` — VPM package 定義（vpmDeps: `com.vrchat.avatars` / `nadena.dev.ndmf`）
-- `README.md` / `TOOL_INFO.md` / `CHANGELOG.md` — 公開面
-- `BOOTH_PACKAGE/` — BOOTH 同梱テキスト
-- `Documentation~/` — notes（technical / guide-source / archive）/ images
-
 ## 次フェーズ候補
 
 knowledge-base `records/next-phase/tool-dev.md`「Passive Filter」節（後回しの正本）を参照。旧 Notion 次フェーズ候補 DB は凍結。
