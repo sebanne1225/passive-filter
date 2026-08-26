@@ -19,7 +19,7 @@ VRChat 向け、ギミックが「他人視点で出っぱなし」になるの�
   - 既定挙動: saved フラグは非操作（尊重＝初期値のみ hidden、default-off は no-op で実効は default-ON のみ）。saved=true param は前回値復元で所有者ローカルでは効果が見えにくく、効くのは非saved / 他人視点の初期ロード。反映は scene disable 併用でフレーム0から確実に隠す。
   - 既知の検出範囲外 / 制約: packed multiplexer BlendTree（例 ririka `cloth2` = 1 param が多重切替）は補正不可・検出通知のみ。ParticleSystem を `EmissionModule.rateOverTime` で制御するトグルは hide 対象クラス外（silent skip・非破壊上は安全）。VRCFury 追加分の base/MA 判定は未検証（未導入）。
   - 技術知見（repo 固有・NDMF 昇格候補）: MA analyzer 一式（`ReactiveObjectAnalyzer`/`TargetProp` 等）は internal で別 asmdef から再利用不可 → public Runtime フィールド直読で回避。MA は2プラグイン構成（本体 `nadena.dev.modular-avatar` / `…late-transform-stages` で AvatarTagComponent purge）。`read_console`(Unity MCP) は NDMF 経路の `Debug.LogWarning` を取得不可（→ `notes/technical/unity-ndmf.md` へ昇格済み KN-T50）。
-  - 実装史・実機検証ログ・確定設計・dump の詳細は `plans/{001_passive-filter-mvp,002_passive-filter-ma-reactive,005_td-p-t4-multivariant-blendtree,006_td-p-t5-ndmf-console}/`（research/plan・git 外）と knowledge-base `sessions/`、`git log` を参照（変動値・経緯は CLAUDE.md に持たない）。
+  - 実装史・実機検証ログ・確定設計・dump の詳細は `plans/{001_passive-filter-mvp,002_passive-filter-ma-reactive,005_td-p-t4-multivariant-blendtree,006_td-p-t5-ndmf-console}/`（research/plan・git 外）と knowledge-base `records/sessions/`、`git log` を参照（変動値・経緯は CLAUDE.md に持たない）。
 
 ## Current Blocker
 
@@ -77,4 +77,4 @@ AFK・タイマー / 毎回強制 hide（Saved 無効化）。
 
 ## 次フェーズ候補
 
-knowledge-base `next-phase/tool-dev.md`「Passive Filter」節（後回しの正本）を参照。旧 Notion 次フェーズ候補 DB は凍結。
+knowledge-base `records/next-phase/tool-dev.md`「Passive Filter」節（後回しの正本）を参照。旧 Notion 次フェーズ候補 DB は凍結。
