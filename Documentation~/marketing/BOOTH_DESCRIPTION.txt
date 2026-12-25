@@ -1,0 +1,78 @@
+VRChat アバターのトグルギミックが、他人視点で「出しっぱなし」になるのを防ぐ非破壊 NDMF ツールです。
+
+ビルド時に各ギミックの初期状態を自動で「非表示」へ倒してくれるため、同期ズレやデフォルト ON による事故を防げます。元のアバターは一切変更せず、コンポーネントを外せばいつでも元通りに戻せます。
+
+◆こんな時に（想定用途）◆
+
+・Unity 上や自分視点では消したつもりのギミックが、他人視点では出っぱなしになっていた時
+・デフォルト ON やローカル専用トグルによる表示事故を、アバターごとに手作業で直したくない時
+・毎回フレンドに「Show Avatar」をお願いする手間や気まずさをなくしたい時
+
+◆できること◆
+
+・トグルギミックを自動検出し、ビルド時に初期状態を「非表示」へ安全に補正
+・対象コンポーネント: GameObject active / Renderer / ParticleSystem / Light / AudioSource
+・古典 2 ステート、最適化アバターの Simple1D BlendTree、Modular Avatar（ObjectToggle / MenuItem）、VRCFury ギミックに対応
+・「除外リスト」で常時表示したい物を対象外に設定可能
+・「初期表示リスト」（opt-in・v1.1.0）で指定オブジェクトのトグルだけ初期状態を「表示」へ設定可能
+・補正範囲の 2 軸設定（メニュー由来のみ／全トグル × あとから足したギミックだけ／全部）と安全警告表示
+・元のアバターや元アセットには直接変更を加えません（NDMF ビルド時のクローン上で処理）
+
+◆使い方（最短ステップ）◆
+
+① VCC / VPM から『Passive Filter』を導入
+② アバタールートの Inspector で Add Component → Sebanne → Passive Filter を追加
+③ 必要に応じて「除外リスト」「初期表示リスト」「対象範囲」を設定
+④ いつも通りアップロード！（ビルド時に自動で初期非表示へ補正され、問題があれば NDMF レポートへ通知されます）
+
+◆VCC / VPM 導入方法（推奨）◆
+
+VCC（または ALCOM）の Settings → Packages → Add Repository から以下の URL を追加してください。
+https://sebanne1225.github.io/sebanne-listing/index.json
+
+追加後、パッケージ一覧から『Passive Filter』を導入できます。
+一覧ページ（※VCC追加先ではありません）:
+https://sebanne1225.github.io/sebanne-listing/
+
+◆対応範囲・注意事項◆
+
+・対象は bool トグル × GameObject / Renderer / ParticleSystem / Light / AudioSource です（int / radial / blendshape トグルは未対応）
+・Saved（表示保存）フラグは変更しません。意図的に保存された表示状態はそのまま尊重し、初期値のみ補正します
+・1 つのパラメータで複数対象を多重切替する packed / mixed BlendTree や判定が曖昧なトグルは、安全のため自動補正せず NDMF エラーレポートへ通知します
+・Modular Avatar は任意連携です（未導入環境でも古典・BlendTree トグル補正は動作します）
+
+◆動作確認環境◆
+
+・Unity 2022.3
+・VRChat Avatars SDK
+・NDMF 1.4.0 以降
+・Modular Avatar（任意・導入時は MA リアクティブトグルにも対応）
+
+◆内容物◆
+
+・BOOTH版: 導入案内テキスト一式（00_README_FIRST.txt / 01_VCC_INSTALL.txt / 02_QUICKSTART.txt）＋ LICENSE
+・ツール本体は VCC / VPM 経由で無料で導入できます
+（※無料でご利用いただけます。BOOTH の無料版・支援版の内容は同じで、オフライン導入案内一式を同梱しています。ツール本体は VCC / VPM から導入してください）
+
+◆更新履歴◆
+
+v1.1.0（2026/07/15）
+・初期表示リスト（opt-in）を追加し、指定オブジェクトのトグルを初期「表示」へ設定可能に
+・Inspector 冒頭の説明と show スキップ診断（NDMF レポート通知）を追加
+
+v1.0.0（2026/06/21）
+・初回リリース（トグル自動検出・初期非表示補正・BlendTree / MA 対応・除外リスト）
+
+◆ライセンス・GitHub・クレジット◆
+
+MIT License（無保証 / 現状のまま提供）
+GitHub: https://github.com/sebanne1225/passive-filter
+
+関連ツール（敬称略）:
+・NDMF / Modular Avatar: bd_ https://github.com/bdunderscore/ndmf
+
+◆お問い合わせ◆
+
+不具合報告・ご要望は GitHub Issues、BOOTH メッセージ、または X までお気軽にどうぞ！
+「このアバターで動かなかった」「こういう機能がほしい」といったご連絡も大歓迎です。
+よくわからなかったらとりあえずご一報だけでもお気軽に！

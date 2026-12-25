@@ -2,6 +2,17 @@
 
 このファイルは `Passive Filter` の変更履歴を管理します。
 
+## [Unreleased]
+
+### Added
+
+- `Editor/AssemblyInfo.cs`（`InternalsVisibleTo`）および `Tests/Editor/`（`HiddenBindingClassifier` / `ToggleScanner` / `PassiveFilterProcessor` の EditMode テスト）を追加
+- `package.json` に `"license": "MIT"` を追記
+
+### Fixed
+
+- `BOOTH_PACKAGE/00_README_FIRST.txt` のバージョン表記を `1.1.0` に同期
+
 ## [1.1.0] - 2026-07-15
 
 ### Added
